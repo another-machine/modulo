@@ -264,6 +264,18 @@ export class Machine {
     }
   }
 
+  // Presets ship as images, so loading one is the same trip a dropped file
+  // takes — fetch the pixels, then hand them to the decoder. Nothing waits on
+  // it: the caller has already returned by the time the image arrives.
+  loadSettingsFromUrl(url: string) {
+    const image = new Image();
+    image.addEventListener("load", () => this.loadSettingsFromImage(image));
+    image.addEventListener("error", () =>
+      console.log(`Could not load settings image at ${url}`)
+    );
+    image.src = url;
+  }
+
   // File-picker path for loading a settings image — on mobile this opens the
   // photo library, which the drop reader can't reach.
   openImageLoadDialog() {

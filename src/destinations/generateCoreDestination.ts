@@ -1,5 +1,6 @@
 import { Machine } from "../Machine";
 import { ROOTS, MODES } from "../Notes";
+import { PRESETS } from "../presets";
 import { RendererThemeLCH, RendererThemeSizesPads } from "../Renderer";
 import {
   Destination,
@@ -289,6 +290,30 @@ export function generateCoreDestination({
             label: "Load a saved machine state",
             content: () =>
               "Load settings from a Steganographic image or localStorage.",
+          },
+          destinations: {
+            presets: new Destination({
+              info: {
+                label: "Machines that ship with modulo",
+                content: () =>
+                  "Tap one to load it. Each preset is an image with its own settings inside, the same as one you export.",
+              },
+              // One command per preset, in the order presets.ts lists them, so
+              // adding an image to that file adds a pill here.
+              commands: PRESETS.reduce<{ [name: string]: DestinationCommand }>(
+                (into, preset) => {
+                  into[preset.name] = new DestinationCommand({
+                    description: `Load the ${preset.name} preset.`,
+                    onCommand: () => {
+                      machine.loadSettingsFromUrl(preset.url);
+                      return { valid: true, output: [`Loading ${preset.name}…`] };
+                    },
+                  });
+                  return into;
+                },
+                {}
+              ),
+            }),
           },
           commands: {
             image: new DestinationCommand({
