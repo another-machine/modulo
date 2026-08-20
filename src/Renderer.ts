@@ -205,6 +205,10 @@ export class Renderer {
     this.attachPadsChannel();
     this.attachKeysChannel();
     this.handleStepsSizeChange();
+    // The key buttons outlive an update — only their marks change — so a new
+    // root or mode has to be painted onto them explicitly. Without this the
+    // keyboard keeps the old scale until something touches a key.
+    this.updateKeyboard();
     this.refreshTheme();
   }
 
