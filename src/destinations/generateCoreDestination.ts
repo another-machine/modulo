@@ -304,6 +304,9 @@ export function generateCoreDestination({
                 (into, preset) => {
                   into[preset.name] = new DestinationCommand({
                     description: `Load the ${preset.name} preset.`,
+                    // The picture is the preset's own carrier, so what you
+                    // tap is the thing you get.
+                    image: preset.url,
                     onCommand: () => {
                       machine.loadSettingsFromUrl(preset.url);
                       return { valid: true, output: [`Loading ${preset.name}…`] };

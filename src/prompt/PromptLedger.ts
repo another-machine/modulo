@@ -213,10 +213,31 @@ export class PromptLedger extends HTMLElement {
     if (!names.length) return;
     const row = document.createElement("div");
     row.className = "ledger-actions";
+    // A row of pictures is a gallery, not a line of verbs, so it lays out as
+    // a grid. One command carrying an image is enough to make the whole row
+    // one — mixing the two shapes in a single row reads as a mistake.
+    if (names.some((name) => destination.commands[name].image)) {
+      row.classList.add("ledger-actions-visual");
+    }
     names.forEach((name) => {
+      const command = destination.commands[name];
       const button = document.createElement("button");
       button.className = "ledger-action";
-      button.textContent = name;
+      if (command.image) {
+        button.classList.add("ledger-action-visual");
+        const picture = document.createElement("img");
+        picture.src = command.image;
+        // The label names it; the picture would only say it twice.
+        picture.alt = "";
+        picture.loading = "lazy";
+        picture.draggable = false;
+        button.appendChild(picture);
+        const label = document.createElement("span");
+        label.textContent = name;
+        button.appendChild(label);
+      } else {
+        button.textContent = name;
+      }
       button.title = destination.commands[name].description;
       button.addEventListener("click", () => {
         destination.commands[name].onCommand(name, [], this.prompt);

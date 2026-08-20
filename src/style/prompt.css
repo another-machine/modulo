@@ -137,6 +137,44 @@ prompt-ledger {
   }
 }
 
+/* Commands that carry a picture. The grid is sized in the prompt's own unit
+   so the tiles grow with the editor rather than at a fixed pixel width. */
+.ledger-actions-visual {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(var(--size-unit) * 7), 1fr)
+  );
+}
+
+.ledger-action-visual {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--padding-y) * 0.35);
+  overflow: hidden;
+  padding: calc(var(--padding-y) * 0.35);
+  text-align: left;
+
+  > img {
+    /* The pictures are all one shape, so a fixed ratio keeps the rows even
+       whichever of them has loaded yet. Pixelated because these are tiny
+       carriers: smoothing invents colours the palette does not contain. */
+    aspect-ratio: 16 / 10;
+    background: color-mix(in oklab, var(--color-2) 12%, transparent);
+    border-radius: calc(var(--prompt-border-factor) * var(--size-unit) * 0.4);
+    display: block;
+    image-rendering: pixelated;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 /* The group row is separate plates, not a tab strip — with each section
    carrying its own colour, a fused strip never read as tabs. The active one
    is a stronger wash of the same hue rather than a filled plate, so the

@@ -4,6 +4,12 @@ export type DestinationInfo = { content: () => string; label?: string };
 
 export type DestinationCommandArgs = {
   description: string;
+  /**
+   * A picture of what the command does, for the times the picture is the
+   * point — a preset is known by its colours, not by its name. The editor
+   * shows it above the label and falls back to the label alone without one.
+   */
+  image?: string;
   onCommand(command: string, args: string[], prompt: Prompt): PromptOutput;
 };
 export type DestinationPropertyInput =
@@ -40,10 +46,12 @@ export type DestinationPropertyArgs = {
 
 export class DestinationCommand {
   description: string;
+  image?: string;
   onCommand: (command: string, args: string[], prompt: Prompt) => PromptOutput;
 
-  constructor({ description, onCommand }: DestinationCommandArgs) {
+  constructor({ description, image, onCommand }: DestinationCommandArgs) {
     this.description = description;
+    this.image = image;
     this.onCommand = onCommand;
   }
 }
