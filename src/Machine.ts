@@ -244,9 +244,14 @@ export class Machine {
     });
   }
 
-  loadSettingsFromImage(image: HTMLImageElement): boolean {
+  // readImg takes the file's bytes as written, whatever color profile it
+  // carries. Drawing the <img> into a canvas would convert a tagged file, so a
+  // settings image from another browser, Node, or the app would read as noise.
+  async loadSettingsFromImage(image: HTMLImageElement): Promise<boolean> {
     try {
-      const { entries } = Stegassette.decode({ source: image });
+      const { entries } = Stegassette.decode({
+        source: await Stegassette.readImg(image),
+      });
       const entry =
         entries.find((item) => item.mimetype === SETTINGS_MIMETYPE) ||
         entries[0];
@@ -289,9 +294,9 @@ export class Machine {
       if (!file) return;
       const url = URL.createObjectURL(file);
       const image = new Image();
-      image.addEventListener("load", () => {
+      image.addEventListener("load", async () => {
+        await this.loadSettingsFromImage(image);
         URL.revokeObjectURL(url);
-        this.loadSettingsFromImage(image);
       });
       image.src = url;
     });
